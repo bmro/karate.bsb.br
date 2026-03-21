@@ -2,7 +2,7 @@
 
 Simple static site for `karate.bsb.br` with:
 
-- Kata
+- **Kata** — Shotokan **JKA (Japan)** syllabus: examination kata by kyu/dan (JKA HQ guideline, Apr 2022) plus full standard kata list
 - Kihon
 - Kumite
 - Technique glossary (EN / Japanese)
@@ -69,7 +69,7 @@ The `CNAME` file in this repo already sets the domain.
 
 ## DNS records for `karate.bsb.br`
 
-Create these records where your domain DNS is managed (Cloudflare or registrar):
+Create these records where your domain DNS is managed:
 
 ### Apex/root domain (`karate.bsb.br`)
 
@@ -93,7 +93,106 @@ Add **CNAME**:
 
 - `www` -> `YOUR_USERNAME.github.io`
 
-In Cloudflare, use DNS-only mode until HTTPS is active on GitHub Pages.
+## AWS Route 53 setup (your hosted zone)
+
+Hosted zone id: `Z01606852KLNJXZM78PTC`
+
+### IAM policy (least privilege for this zone)
+
+Attach this policy to the IAM user that will manage DNS for this project:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ChangeOnlyThisHostedZone",
+      "Effect": "Allow",
+      "Action": [
+        "route53:ChangeResourceRecordSets",
+        "route53:ListResourceRecordSets",
+        "route53:GetHostedZone"
+      ],
+      "Resource": "arn:aws:route53:::hostedzone/Z01606852KLNJXZM78PTC"
+    },
+    {
+      "Sid": "ListZonesForConsoleAndCli",
+      "Effect": "Allow",
+      "Action": [
+        "route53:ListHostedZones",
+        "route53:ListHostedZonesByName"
+      ],
+      "Resource": "*"
+    }
+  ]
+}
+```
+
+### Apply DNS records via AWS CLI
+
+1) Create `route53-github-pages.json`:
+
+```json
+{
+  "Comment": "Point karate.bsb.br to GitHub Pages",
+  "Changes": [
+    {
+      "Action": "UPSERT",
+      "ResourceRecordSet": {
+        "Name": "karate.bsb.br.",
+        "Type": "A",
+        "TTL": 300,
+        "ResourceRecords": [
+          { "Value": "185.199.108.153" },
+          { "Value": "185.199.109.153" },
+          { "Value": "185.199.110.153" },
+          { "Value": "185.199.111.153" }
+        ]
+      }
+    },
+    {
+      "Action": "UPSERT",
+      "ResourceRecordSet": {
+        "Name": "karate.bsb.br.",
+        "Type": "AAAA",
+        "TTL": 300,
+        "ResourceRecords": [
+          { "Value": "2606:50c0:8000::153" },
+          { "Value": "2606:50c0:8001::153" },
+          { "Value": "2606:50c0:8002::153" },
+          { "Value": "2606:50c0:8003::153" }
+        ]
+      }
+    },
+    {
+      "Action": "UPSERT",
+      "ResourceRecordSet": {
+        "Name": "www.karate.bsb.br.",
+        "Type": "CNAME",
+        "TTL": 300,
+        "ResourceRecords": [
+          { "Value": "YOUR_USERNAME.github.io." }
+        ]
+      }
+    }
+  ]
+}
+```
+
+2) Apply it:
+
+```bash
+aws route53 change-resource-record-sets \
+  --hosted-zone-id Z01606852KLNJXZM78PTC \
+  --change-batch file://route53-github-pages.json
+```
+
+3) Verify:
+
+```bash
+aws route53 list-resource-record-sets \
+  --hosted-zone-id Z01606852KLNJXZM78PTC
+```
 
 ## Optional: Cloudflare in front of GitHub Pages
 

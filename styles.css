@@ -104,6 +104,58 @@ ul {
   gap: 0.9rem;
 }
 
+.table-wrap {
+  overflow-x: auto;
+  margin: 0.75rem 0 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+table.kata-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+table.kata-table th,
+table.kata-table td {
+  padding: 0.55rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+}
+
+table.kata-table th {
+  background: #f3f4f6;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+table.kata-table tr:last-child td {
+  border-bottom: none;
+}
+
+table.kata-table tbody tr:hover td {
+  background: #fafafa;
+}
+
+.note {
+  margin: 0.75rem 0 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.note strong {
+  color: var(--text);
+}
+
+h3.section-sub {
+  margin: 1.25rem 0 0.35rem;
+  font-size: 1.05rem;
+  color: var(--text);
+}
+
 .footer {
   padding: 0 0 1.8rem;
 }
